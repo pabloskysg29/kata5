@@ -1,0 +1,92 @@
+=== intento-3 ===
+ Network kata5-pablo_default Creating 
+ Network kata5-pablo_default Created 
+ Container kata5-pablo-consul-1 Creating 
+ Container kata5-pablo-consul-1 Created 
+ Container kata5-pablo-nginx-1 Creating 
+ Container kata5-pablo-nginx-1 Created 
+ Container kata5-pablo-consul-1 Starting 
+ Container kata5-pablo-consul-1 Started 
+ Container kata5-pablo-nginx-1 Starting 
+ Container kata5-pablo-nginx-1 Started 
+ Container kata5-pablo-nginx-1 Waiting 
+ Container kata5-pablo-consul-1 Waiting 
+ Container kata5-pablo-nginx-1 Healthy 
+ Container kata5-pablo-consul-1 Healthy 
+=== FASE 1: Cuatro replicas activas ===
+Arrancando intento-3-v1-a en el puerto 8081
+Arrancando intento-3-v1-b en el puerto 8082
+Arrancando intento-3-v2-a en el puerto 8083
+Arrancando intento-3-v2-b en el puerto 8084
+Esperando actualizacion de Consul y NGINX...
+Comprobando API v1
+Peticion 1 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 2 | HTTP 200 | intento-3-v1-a | [0,1,1,2,3,5,8,13,21,34]
+Peticion 3 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 4 | HTTP 200 | intento-3-v1-a | [0,1,1,2,3,5,8,13,21,34]
+Peticion 5 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 6 | HTTP 200 | intento-3-v1-a | [0,1,1,2,3,5,8,13,21,34]
+API v1: OK
+
+Comprobando API v2
+Peticion 1 | HTTP 200 | intento-3-v2-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 2 | HTTP 200 | intento-3-v2-a | [0,1,1,2,3,5,8,13,21,34]
+Peticion 3 | HTTP 200 | intento-3-v2-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 4 | HTTP 200 | intento-3-v2-a | [0,1,1,2,3,5,8,13,21,34]
+Peticion 5 | HTTP 200 | intento-3-v2-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 6 | HTTP 200 | intento-3-v2-a | [0,1,1,2,3,5,8,13,21,34]
+API v2: OK
+
+=== FASE 2: Baja de una replica v1 ===
+Esperando actualizacion de Consul y NGINX...
+Comprobando API v1
+Peticion 1 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 2 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 3 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 4 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 5 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 6 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+API v1: OK
+
+Comprobando API v2
+Peticion 1 | HTTP 200 | intento-3-v2-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 2 | HTTP 200 | intento-3-v2-a | [0,1,1,2,3,5,8,13,21,34]
+Peticion 3 | HTTP 200 | intento-3-v2-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 4 | HTTP 200 | intento-3-v2-a | [0,1,1,2,3,5,8,13,21,34]
+Peticion 5 | HTTP 200 | intento-3-v2-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 6 | HTTP 200 | intento-3-v2-a | [0,1,1,2,3,5,8,13,21,34]
+API v2: OK
+
+=== FASE 3: Alta de una nueva replica v1 ===
+Arrancando intento-3-v1-c en el puerto 8085
+Esperando actualizacion de Consul y NGINX...
+Comprobando API v1
+Peticion 1 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 2 | HTTP 200 | intento-3-v1-c | [0,1,1,2,3,5,8,13,21,34]
+Peticion 3 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 4 | HTTP 200 | intento-3-v1-c | [0,1,1,2,3,5,8,13,21,34]
+Peticion 5 | HTTP 200 | intento-3-v1-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 6 | HTTP 200 | intento-3-v1-c | [0,1,1,2,3,5,8,13,21,34]
+API v1: OK
+
+Comprobando API v2
+Peticion 1 | HTTP 200 | intento-3-v2-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 2 | HTTP 200 | intento-3-v2-a | [0,1,1,2,3,5,8,13,21,34]
+Peticion 3 | HTTP 200 | intento-3-v2-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 4 | HTTP 200 | intento-3-v2-a | [0,1,1,2,3,5,8,13,21,34]
+Peticion 5 | HTTP 200 | intento-3-v2-b | [0,1,1,2,3,5,8,13,21,34]
+Peticion 6 | HTTP 200 | intento-3-v2-a | [0,1,1,2,3,5,8,13,21,34]
+API v2: OK
+
+NGINX sigue siendo el mismo contenedor, sin reinicios.
+RESULTADO: intento-3 completado correctamente
+ Container kata5-pablo-nginx-1 Stopping 
+ Container kata5-pablo-nginx-1 Stopped 
+ Container kata5-pablo-nginx-1 Removing 
+ Container kata5-pablo-nginx-1 Removed 
+ Container kata5-pablo-consul-1 Stopping 
+ Container kata5-pablo-consul-1 Stopped 
+ Container kata5-pablo-consul-1 Removing 
+ Container kata5-pablo-consul-1 Removed 
+ Network kata5-pablo_default Removing 
+ Network kata5-pablo_default Removed 
