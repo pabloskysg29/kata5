@@ -1,3 +1,4 @@
+
 package kata5;
 
 import com.google.gson.Gson;
@@ -14,26 +15,32 @@ import java.time.Duration;
 import java.util.Map;
 
 public final class Webservice {
+
 	private final String id;
 	private final String host;
+	private final String serviceName;
 	private final int port;
 	private final String consul;
+	private final Gson gson = new Gson();
 
-	public Webservice(String id, String host, int port, String consul) {
+	public Webservice(String id, String host, String serviceName,
+					  int port, String consul) {
 		this.id = id;
 		this.host = host;
+		this.serviceName = serviceName;
 		this.port = port;
 		this.consul = consul;
 	}
 
 	public void start() throws IOException, InterruptedException {
 		Javalin app = Javalin.create(this::init).start(host, port);
+
 		try {
 			register();
-			System.out.println("Registered : " + id + " as " + host() + ":" + port);
-		} catch (IOException | InterruptedException | RuntimeException failure) {
+			System.out.println("Registered: " + id + " as " + serviceName);
+		} catch (IOException | InterruptedException | RuntimeException e) {
 			app.stop();
-			throw failure;
+			throw e;
 		}
 	}
 
@@ -47,72 +54,91 @@ public final class Webservice {
 	}
 
 	private void fibonacci(Context context) {
-		int terms = Integer.parseInt(context.queryParam("n"));
-		context.header("X-Node", id);
-		context.result(new Gson().toJson(fibonacci(terms)));
+		try {
+			int n = Integer.parseInt(context.queryParam("n"));
+
+			if (n < 0 || n > 50) {
+				throw new NumberFormatException();
+			}
+
+			context.header("X-Node", id);
+			context.contentType("application/json");
+			context.result(gson.toJson(sequence(n)));
+
+		} catch (NumberFormatException e) {
+			context.status(400).result("n debe estar entre 0 y 50");
+		}
 	}
 
-	private int[] fibonacci(int n) {
-		int[] result = new int[n];
-		int a = 0;
-		int b = 1;
+	private long[] sequence(int n) {
+		long[] result = new long[n];
+
+		long a = 0;
+		long b = 1;
+
 		for (int i = 0; i < n; i++) {
 			result[i] = a;
+			long next = a + b;
 			a = b;
-			b += result[i];
+			b = next;
 		}
+
 		return result;
 	}
 
 	private void register() throws IOException, InterruptedException {
-		try (HttpClient client = client()) {
-			HttpResponse<String> response = client.send(requestWith(json()), HttpResponse.BodyHandlers.ofString());
+		try (HttpClient client = HttpClient.newBuilder()
+				.connectTimeout(Duration.ofSeconds(3))
+				.build()) {
+
+			HttpResponse<String> response = client.send(
+					registrationRequest(),
+					HttpResponse.BodyHandlers.ofString()
+			);
+
 			if (response.statusCode() / 100 != 2) {
-				throw new IOException("Consul rechazó el registro (HTTP " + response.statusCode() + "): " + response.body());
+				throw new IOException(
+						"Error de registro: " + response.statusCode()
+				);
 			}
 		}
 	}
 
-	private static HttpClient client() {
-		return HttpClient.newBuilder()
-				.connectTimeout(Duration.ofSeconds(3))
-				.build();
-	}
-
-	private HttpRequest requestWith(String json) {
-		return HttpRequest
-				.newBuilder(URI.create(consul).resolve("/v1/agent/service/register"))
+	private HttpRequest registrationRequest() {
+		return HttpRequest.newBuilder(
+						URI.create(consul)
+								.resolve("/v1/agent/service/register"))
 				.timeout(Duration.ofSeconds(5))
 				.header("Content-Type", "application/json")
-				.PUT(HttpRequest.BodyPublishers.ofString(json))
+				.PUT(HttpRequest.BodyPublishers.ofString(json()))
 				.build();
 	}
 
-	private String host() {
-		return isLocalHost() ? "host.docker.internal" : host;
-	}
+	private String advertisedHost() {
+		if (host.equals("localhost")
+				|| host.equals("127.0.0.1")
+				|| host.equals("0.0.0.0")) {
+			return "host.docker.internal";
+		}
 
-	private boolean isLocalHost() {
-		return "localhost".equals(host) ||
-			   "127.0.0.1".equals(host) ||
-			   "0.0.0.0".equals(host);
+		return host;
 	}
 
 	private String healthUrl() {
-		return "http://" + host() + ":" + port + "/health";
+		return "http://" + advertisedHost() + ":" + port + "/health";
 	}
 
 	private String json() {
-		return new Gson().toJson(Map.of(
+		return gson.toJson(Map.of(
 				"ID", id,
-				"Name", "fibonacci_service_v1",
-				"Address", host(),
+				"Name", serviceName,
+				"Address", advertisedHost(),
 				"Port", port,
 				"Check", Map.of(
-					"HTTP", healthUrl(),
-					"Interval", "5s",
-					"Timeout", "2s",
-					"DeregisterCriticalServiceAfter", "10m"
+						"HTTP", healthUrl(),
+						"Interval", "5s",
+						"Timeout", "2s",
+						"DeregisterCriticalServiceAfter", "10m"
 				)
 		));
 	}
