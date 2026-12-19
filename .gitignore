@@ -1,0 +1,14 @@
+.idea/
+*.iml
+target/
+out/
+build/
+bin/
+*.class
+*.jar
+*.war
+*.zip
+*.exe
+*.log
+.DS_Store
+.env
