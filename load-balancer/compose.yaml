@@ -1,11 +1,11 @@
-name: kata5-load-balancer
+name: kata5-pablo
 
 services:
   consul:
     image: hashicorp/consul:2.1.0
     command: agent -dev -client=0.0.0.0 -recursor=127.0.0.11
     ports:
-      - "8500:8500"
+      - "127.0.0.1:8500:8500"
     healthcheck:
       test: ["CMD", "consul", "operator", "raft", "list-peers"]
       interval: 2s
@@ -13,7 +13,7 @@ services:
       retries: 15
 
   nginx:
-    image: nginx:stable
+    image: nginx:1.30.7
     depends_on:
       - consul
     ports:
